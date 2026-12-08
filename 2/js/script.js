@@ -1,38 +1,58 @@
-(function(){
+(function () {
     document.addEventListener('DOMContentLoaded', _ => {
         const form = document.querySelector('.form'),
-              сontainer = document.querySelector('.container'),
+              container = document.querySelector('.container'),
               inputs = form.querySelectorAll('input');
+
+        // Допустимые символы: кириллица (включая ё/Ё), пробел и дефис.
+        const allowedKey = /^[а-яёА-ЯЁ\s-]$/;
+        const notAllowed = /[^а-яёА-ЯЁ\s-]/g;
+
+        const normalize = value => {
+            let corrected = value.replace(notAllowed, '');         // удаляем недопустимые символы
+            corrected = corrected.replace(/\s+/g, ' ');            // несколько пробелов -> один
+            corrected = corrected.replace(/-+/g, '-');             // несколько дефисов -> один
+            corrected = corrected.replace(/^[\s-]+|[\s-]+$/g, ''); // обрезаем края
+            if (!corrected) return '';
+            return corrected.charAt(0).toUpperCase() + corrected.slice(1).toLowerCase();
+        };
+
         inputs.forEach(field => {
             field.addEventListener('keypress', event => {
-                let regExp = /[а-яА-Я\s-]/;
-                event.key.match(regExp) ? null : event.preventDefault()
-            })
-            field.addEventListener('blur', event => {
-                let correctedValue = field.value.trim();
-                while(correctedValue.indexOf('-') === 0) {
-                    correctedValue = correctedValue.slice(1)
+                // Не мешаем управляющим клавишам (Backspace, Enter, стрелки и т. п.)
+                // и комбинациям с Ctrl/Cmd (копирование, вставка, выделение).
+                if (event.ctrlKey || event.metaKey || event.altKey) return;
+                if (event.key.length > 1) return;
+
+                if (!allowedKey.test(event.key)) {
+                    event.preventDefault();
                 }
-                while (correctedValue.substring(correctedValue.length-1) === '-') {
-                    correctedValue = correctedValue.slice(0, -1);
-                }
-                correctedValue = correctedValue.replace(/-+/g, '-');
-                correctedValue = correctedValue.replace(/\s+/g, ' ');
-                correctedValue = correctedValue.substring(0, 1).toUpperCase() + correctedValue.substring(1, correctedValue.length).toLowerCase();
-                field.value = correctedValue;
-            })
-        })
-        form.addEventListener('submit', element => {
-            element.preventDefault();
-            let surname = form.querySelector('input[name="surname"]').value,
-                name = form.querySelector('input[name="name"]').value,
-                patronymic = form.querySelector('input[name="patronymic"]').value,
-                fio = document.createElement('p');
-            fio.textContent = `${surname} ${name} ${patronymic}`;
-            сontainer.append(fio);
+            });
+
+            field.addEventListener('blur', () => {
+                field.value = normalize(field.value);
+            });
+        });
+
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+
+            const surname = normalize(form.querySelector('input[name="surname"]').value),
+                  name = normalize(form.querySelector('input[name="name"]').value),
+                  patronymic = normalize(form.querySelector('input[name="patronymic"]').value);
+
+            const fio = [surname, name, patronymic].filter(Boolean).join(' ');
+
+            // Не добавляем пустой абзац, если ничего не введено.
+            if (fio) {
+                const paragraph = document.createElement('p');
+                paragraph.textContent = fio;
+                container.append(paragraph);
+            }
+
             document.querySelectorAll('.form input').forEach(field => {
                 field.value = '';
-            })
-        })
-    })
+            });
+        });
+    });
 })();

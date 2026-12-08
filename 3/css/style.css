@@ -1,5 +1,8 @@
 .go-top {
-  float: right; margin-right: 20px; opacity: 0.8;
+  position: fixed;      /* кнопка закреплена в углу экрана */
+  right: 20px;
+  bottom: 20px;
+  opacity: 0.8;
   cursor: pointer; /* при наведении меняем курсор */
   display: none; /* по умолчанию скрываем кнопку */
   font-size: 20px;
@@ -8,7 +11,8 @@
   background-color: rgba(0, 51, 153, 0.1);
   padding: 15px 10px;
   width: 25px;
-  margin-bottom: 20px;
+  text-align: center;
+  z-index: 1000;
 }
 
 /* меняем прозрачность при наведении мышкой */
